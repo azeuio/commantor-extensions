@@ -90,16 +90,16 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 const command: Command = {
 	name: 'generate:models',
 	description: 'Create schema models from a .puml MPD',
-	async run({args, logger}) {
+	async run({args, logger, command}) {
 		if (args.length !== 2) {
-			logger.error('Usage cmd.ts models:from <MPD.puml file> <output-directory>')
+			logger.error(`Usage cmd.ts ${command} <MPD.puml file> <output-directory>`)
 			return {
 				code: 1,
 			}
 		}
 		const [puml, outputDir] = args
 		if (!puml || ! outputDir || !puml.endsWith('.puml') || !fs_sync.existsSync(puml)) {
-			logger.error('Usage cmd.ts models:from <MPD.puml file> <output-directory>')
+			logger.error(`Usage cmd.ts ${command} <MPD.puml file> <output-directory>`)
 			return {
 				code: 1,
 			}
