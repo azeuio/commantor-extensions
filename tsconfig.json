@@ -1,0 +1,58 @@
+{
+	"include": [
+		".astro/types.d.ts",
+		"**/*",
+		"src/config/types.d.ts"
+	],
+	"exclude": [
+		"dist",
+		"cypress"
+	],
+	"compilerOptions": {
+		"types": ["bun"],
+
+		// Force functions designed to override their parent class to be specified as `override`.
+		"noImplicitOverride": true,
+		// Force the usage of the indexed syntax to access fields declared using an index signature.
+		"noUncheckedIndexedAccess": true,
+		// Report an error when the value `undefined` is given to an optional property that doesn't specify `undefined` as a valid value.
+		"exactOptionalPropertyTypes": true,
+		// Report an error for unreachable code instead of just a warning.
+		"allowUnreachableCode": false,
+		// Report an error for unused labels instead of just a warning.
+		"allowUnusedLabels": false,
+
+
+		"paths": {
+			"src/*": ["./src/*"],
+			"generated/*": [
+				"../var/generated/*"
+			]
+		},
+		"resolveJsonModule": true,
+		"esModuleInterop": true,
+		"experimentalDecorators": true,
+		"emitDecoratorMetadata": true,
+		"skipLibCheck": true,
+		"allowJs": true,
+		"pretty": true,
+		"allowSyntheticDefaultImports": true,
+
+		// Type Checking
+		"forceConsistentCasingInFileNames": true,
+
+		"alwaysStrict": true,
+		"strict": true,
+		"strictNullChecks": true,
+		"strictFunctionTypes": true,
+		"strictBindCallApply": true,
+		"strictPropertyInitialization": true,
+
+		"noImplicitAny": true,
+		"noImplicitThis": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true
+	}
+}

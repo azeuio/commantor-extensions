@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+
+title Test PUML
+' Here is some comment about the file
+entity "settings" as settings {
+    + id : TEXT [PK]
+    + value : TEXT
+}
+
+entity "users" as users {
+    + id: UUID [PK]
+	+ name: TEXT NOT NULL
+    + password: TEXT NOT NULL
+    + email: TEXT
+    + role: INTEGER NOT NULL DEFAULT 0
+    + hat_color: hat_color_enum
+    + super_power: super_power_enum NOT NULL
+
+    + created_at : TIMESTAMPTZ NOT NULL
+    + updated_at : TIMESTAMPTZ NOT NULL
+}
+enum "hat_color_enum" as hat_color_enum {
+    red
+    green
+    blue
+}
+enum "super_power_enum" as super_power_enum {
+    nothing,
+    strenght,
+    speed
+}
+entity "organizations" as organizations {
+    + id: UUID [PK]
+    + name: TEXT NOT NULL
+
+    + created_at : TIMESTAMPTZ NOT NULL
+    + updated_at : TIMESTAMPTZ NOT NULL
+}
+entity "organization_user" as organization_user {
+    + organization_id: UUID INDEX FK(organization) [PK]
+    + user_id: UUID INDEX FK(users) [PK]
+
+    + created_at : TIMESTAMPTZ NOT NULL
+    + updated_at : TIMESTAMPTZ NOT NULL
+}
+' ' Relationships
+
+users --> hat_color_enum
+users --> super_power_enum
+
+organizations "0..*"--"1..1" organization_user
+organization_user "1..1"--"*..0" users
+
+@enduml
