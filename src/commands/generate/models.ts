@@ -1,87 +1,12 @@
 import type { Command, Context } from 'commantor'
 import fs from 'fs/promises'
 import fs_sync from 'fs'
-import { camelCaseToSnake, snakeToCamelCase, snakeToPascalCase } from './shared/utils'
+import { snakeToCamelCase, snakeToPascalCase } from './shared/utils'
 import path from 'path'
-import { ExtractedEntity, ParsedEntity, ParsedEnums } from './shared/types'
+import { ParsedEntity } from './shared/types'
 import { parseEntity } from './shared/parseEntity'
+import { parseEnums } from './shared/parseEnum'
 
-// function extractEntityData(entityStr: string): ExtractedEntity {
-// 	const lines = entityStr.split('\n')
-// 	return {
-// 		$tableName: camelCaseToSnake(lines[0]?.match(/(?<=entity ["']?)[^"']+/i)?.[0] ?? ''),
-
-// 		...Object.fromEntries( // Add every columns
-// 			lines
-// 				.filter((line) => line.trim().startsWith('+')) // ex: '   + id: UUID [PK]'
-// 				.map((line) => line
-// 					.replace(/\s*\+\s+/, '')  // remove the '  + ' prefix
-// 					.split(':')               // split to ['id', ' UUID [PK]']
-// 					.map((val) => val.trim()) // remove excess spaces ['id', 'UUID [PK]']
-// 				)
-// 		)
-// 	}
-// }
-// export function parseEntity(entityStr: string, enums: ParsedEnums): ParsedEntity {
-// 	const extracted = extractEntityData(entityStr)
-// 	const parsed: ParsedEntity = {
-// 		tableName: extracted.$tableName,
-// 		columns: {},
-// 		primaryKeys: [],
-// 		foreignKeys: []
-// 	}
-
-// 	for (const [columnNameRaw, options] of Object.entries(extracted)) {
-// 		if (columnNameRaw.startsWith('$')) { continue } // ignore $table_name as it isn't a column
-// 		const columnName = camelCaseToSnake(columnNameRaw)
-
-// 		parsed.columns[columnName] = {
-// 			type: options.match(/^\w+/)?.[0] ?? '', // matches the first word
-// 			primary: options.includes('[PK]'),
-// 			index: options.includes('[PK]') || options.includes('INDEX'),
-// 			unique: options.includes('UNIQUE') || options.includes('[PK]'),
-// 		}
-// 		if (parsed.columns[columnName].primary) {
-// 			parsed.primaryKeys.push(columnName)
-// 		}
-// 		if (!parsed.columns[columnName].primary && !options.includes('NOT NULL')) {
-// 			parsed.columns[columnName].nullable = true
-// 		}
-// 		if (options.includes('DEFAULT')) {
-// 			parsed.columns[columnName].default = options.match(/(?<=DEFAULT )\w+/)?.[0] ?? ''
-// 		}
-// 		if (parsed.columns[columnName].type in enums) {
-// 			parsed.columns[columnName].enum = enums[parsed.columns[columnName].type] ?? []
-// 		}
-// 		if (options.includes('FK(') || options.includes('References(')) {
-// 			const table = options.match(/(?<=(FK|References)\()[^)]+/)?.[0]
-// 			if (table) {
-// 				parsed.columns[columnName].references = {
-// 					table,
-// 					column: 'id',
-// 					foreignKey: options.includes('FK(')
-// 				}
-// 			}
-// 		}
-// 	}
-
-// 	return parsed
-// }
-function parseEnums(enums: RegExpMatchArray | null): ParsedEnums {
-	return Object.fromEntries(enums?.map((enumStr) => {
-		return [
-			camelCaseToSnake(enumStr.match(/(?<=enum ["']?)\w+[^"']/)?.[0] ?? ''), // name of the enum
-			enumStr.match(/(?<={).+(?=})/gs)?.toString()
-				.split('\n') // transform the match into an array with one enum option per item
-				.map((option) => option
-					.trim() // remove whitespaces
-					.replace(/,\s*$/, '') // remove trailing commas
-				)
-				.filter((str) => str.length) // remove empty strings
-			?? []
-		]
-	}) ?? [])
-}
 export async function parsePUML(filePath: string) {
 	const content = (await fs.readFile(filePath))
 		.toString().replace(/\n\s*'.*/g, '') // remove comments
