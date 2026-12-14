@@ -31,9 +31,10 @@ import { describe, test, expect } from "vitest"
                 '    + hello : INTEGER\n' +
                 '    + world : some_random_string\n' +
                 '    + bonjour : TIMESTAMPTZ\n' +
+                '    + mond : INTEGER[]\n' +
                 '}', {}
             )
-            expect(Object.values(parsed.columns).map(({type}) => type)).toEqual(['UUID', 'TEXT', 'INTEGER', 'some_random_string', 'TIMESTAMPTZ'])
+            expect(Object.values(parsed.columns).map(({type}) => type)).toEqual(['UUID', 'TEXT', 'INTEGER', 'some_random_string', 'TIMESTAMPTZ', 'INTEGER[]'])
         })
 		test('Primary keys are indexed, unique and not nullable', async () => {
             const parsed = parseEntity(

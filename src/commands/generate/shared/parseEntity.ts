@@ -31,7 +31,7 @@ export function parseEntity(entityStr: string, enums: ParsedEnums): ParsedEntity
         const columnName = camelCaseToSnake(columnNameRaw)
 
         parsed.columns[columnName] = {
-            type: options.match(/^\w+/)?.[0]!, // matches the first word
+            type: options.match(/^\S+/)?.[0]!, // matches the first word
             primary: options.includes('[PK]'),
             index: options.includes('[PK]') || options.includes('INDEX'),
             unique: options.includes('UNIQUE') || options.includes('[PK]'),
