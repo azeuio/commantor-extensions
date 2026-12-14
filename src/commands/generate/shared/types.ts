@@ -31,6 +31,7 @@ export interface ParsedEntity {
             /** Should it be a unique value in the table */
             unique: boolean
             index: boolean
+			auto: boolean
         }>
     }
 }

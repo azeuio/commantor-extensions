@@ -70,9 +70,9 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 	}
 	if (column.primary) {
 		attributes.push('db:primary')
-		if (options.autoPrimaries) {
-			attributes.push('db:auto')
-		}
+	}
+	if (column.auto) {
+		attributes.push('db:auto')
 	}
 	if (attributes.length > 0) {
 		schema = schema + `.attr(${attributes.map((attr) => `'${attr}'`).join(', ')})`

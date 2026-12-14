@@ -35,24 +35,17 @@ export function parseEntity(entityStr: string, enums: ParsedEnums): ParsedEntity
             primary: options.includes('[PK]'),
             index: options.includes('[PK]') || options.includes('INDEX'),
             unique: options.includes('UNIQUE') || options.includes('[PK]'),
+			auto: options.includes('AUTO')
         }
         if (parsed.columns[columnName].primary) {
             parsed.primaryKeys.push(columnName)
-			if (parsed.columns[columnName].type === 'UUID') {
-				parsed.columns[columnName].default = 'gen_random_uuid()'
-			}
         }
         if (!parsed.columns[columnName].primary && !options.includes('NOT NULL')) {
             parsed.columns[columnName].nullable = true
         }
         if (options.includes('DEFAULT')) {
             parsed.columns[columnName].default = options.match(/(?<=DEFAULT )[^\s]+/)?.[0]!
-        } else if (
-			parsed.columns[columnName].type.startsWith('TIMESTAMP')
-			&& ['created_at', 'updated_at'].includes(columnName)
-		) {
-            parsed.columns[columnName].default = 'NOW()'
-		}
+        }
         if (parsed.columns[columnName].type in enums) {
             parsed.columns[columnName].enum = enums[parsed.columns[columnName].type]!
         }

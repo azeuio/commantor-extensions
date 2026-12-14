@@ -38,10 +38,10 @@ import { describe, test, expect } from "vitest"
 		test('Primary keys are indexed, unique and not nullable', async () => {
             const parsed = parseEntity(
                 'entity "settings" as settings {\n' +
-                '    + id : SERIAL [PK]\n' +
+                '    + id : INTEGER [PK]\n' +
                 '}', {}
             )
-            expect(parsed.columns.id).toEqual({ type: 'SERIAL', primary: true, index: true, unique: true })
+            expect(parsed.columns.id).toEqual({ type: 'INTEGER', auto: false, primary: true, index: true, unique: true })
         })
 		test('Indexed values are detected', async () => {
             const parsed = parseEntity(
@@ -71,20 +71,20 @@ import { describe, test, expect } from "vitest"
 		test('Default values are detected', async () => {
             const parsed = parseEntity(
                 'entity "settings" as settings {\n' +
-                '    + id : UUID [PK]\n' +
+                '    + id : UUID AUTO [PK]\n' +
                 '    + a : TIMESTAMPTZ DEFAULT NOW()\n' +
                 '    + b : INTEGER DEFAULT 42\n' +
                 '    + c : TEXT\n' +
-                '    + created_at : TIMESTAMPTZ NOT NULL\n' +
-                '    + updated_at : TIMESTAMPTZ NOT NULL\n' +
+                '    + created_at : TIMESTAMPTZ AUTO NOT NULL\n' +
+                '    + updated_at : TIMESTAMPTZ AUTO NOT NULL\n' +
                 '}', {}
             )
-            expect(parsed.columns.id!.default).toEqual('gen_random_uuid()')
+            expect(parsed.columns.id!.default, 'Despite the AUTO keyword, no default value must be set').toBeFalsy()
             expect(parsed.columns.a!.default).toEqual('NOW()')
             expect(parsed.columns.b!.default).toEqual('42')
             expect(parsed.columns.c!.default).toBeFalsy()
-            expect(parsed.columns.created_at!.default).toEqual('NOW()')
-            expect(parsed.columns.updated_at!.default).toEqual('NOW()')
+            expect(parsed.columns.created_at!.default, 'Despite the AUTO keyword, no default value must be set').toBeFalsy()
+            expect(parsed.columns.updated_at!.default, 'Despite the AUTO keyword, no default value must be set').toBeFalsy()
         })
 		test('Nullable status is detected', async () => {
             const parsed = parseEntity(
