@@ -4,9 +4,6 @@ name: Run Tests
 on:
   push:
     branches: [master]
-    paths:
-      - src
-      - tests
   pull_request:
     branches: [master]
     paths:
