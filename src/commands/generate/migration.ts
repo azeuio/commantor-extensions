@@ -6,22 +6,26 @@ import { parsePUML } from './shared/parsePUML'
 import type { ParsedEntity } from './shared/types'
 
 // eslint-disable-next-line complexity
-function optionsToSQL(colOptions: ParsedEntity['columns']['columnName']) {
-	if (colOptions.auto && colOptions.primary) {
-		switch (colOptions.type.toUpperCase()) {
-			case 'UUID':
-				colOptions.default = 'gen_random_uuid()'
-				break
-			case 'NUMERIC':
-			case 'INTEGER':
-			case 'BIGINT':
-			case 'INT':
-			case 'SMALLINT':
-				colOptions.generated = 'BY DEFAULT AS IDENTITY'
-				break
-			case 'SERIAL':
-			default:
-				break
+function optionsToSQL(columnName: string, colOptions: ParsedEntity['columns']['columnName']) {
+	if (colOptions.auto) {
+		if (colOptions.primary) {
+			switch (colOptions.type.toUpperCase()) {
+				case 'UUID':
+					colOptions.default = 'gen_random_uuid()'
+					break
+				case 'NUMERIC':
+				case 'INTEGER':
+				case 'BIGINT':
+				case 'INT':
+				case 'SMALLINT':
+					colOptions.generated = 'BY DEFAULT AS IDENTITY'
+					break
+				case 'SERIAL':
+				default:
+					break
+			}
+		} else if (['created', 'created_at', 'updated', 'updated_at'].includes(columnName)) {
+			colOptions.default = 'NOW()'
 		}
 	}
 	return [
@@ -55,7 +59,7 @@ function tableInfoToSQL(tableInfo: ParsedEntity): [string, string, string] {
 		if (hasCompositePK) { // composite primary keys are defined after
 			columnInfo.primary = false
 		}
-		tableQueries.push(/* sql */`\t${columnName} ${columnInfo.type}${optionsToSQL(columnInfo)}`)
+		tableQueries.push(/* sql */`\t${columnName} ${columnInfo.type}${optionsToSQL(columnName, columnInfo)}`)
 	}
 	queries.push(tableQueries.join(',\n'))
 	if (hasCompositePK) {
