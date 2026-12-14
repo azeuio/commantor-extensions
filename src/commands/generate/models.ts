@@ -52,7 +52,11 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 		schema = schema + '.nullable()'
 	}
 	if (column.default) {
-		schema = schema + `.default(${column.default}, true)`
+		let colDefault = column.default
+		if (!colDefault.match(/^\d+$/)) { // must be inserted as a string when the value isn't a number
+			colDefault = `'${colDefault}'`
+		}
+		schema = schema + `.default(${colDefault}, true)`
 	}
 
 	const attributes = []
