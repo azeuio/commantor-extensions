@@ -4,17 +4,7 @@ import fs_sync from 'fs'
 import { snakeToCamelCase, snakeToPascalCase } from './shared/utils'
 import path from 'path'
 import { ParsedEntity } from './shared/types'
-import { parseEntity } from './shared/parseEntity'
-import { parseEnums } from './shared/parseEnum'
-
-export async function parsePUML(filePath: string) {
-	const content = (await fs.readFile(filePath))
-		.toString().replace(/\n\s*'.*/g, '') // remove comments
-	const entities = content.match(/(?<!' )(?<=\W)entity[^}]+}/g)
-	const enums = content.match(/(?<=\W)enum[^}]+}/g)
-	const parsedEnums = parseEnums(enums)
-	return entities?.map((entity) => parseEntity(entity, parsedEnums)) ?? []
-}
+import { parsePUML } from './shared/parsePUML'
 
 function columnContentToSchema(name: string, column: ParsedEntity['columns']['column'], options: {
 	autoPrimaries: boolean
