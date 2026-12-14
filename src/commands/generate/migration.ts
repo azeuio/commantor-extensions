@@ -3,11 +3,12 @@ import fs from 'fs/promises'
 import fs_sync from 'fs'
 import path from 'path'
 import { parsePUML } from './shared/parsePUML'
-import { ParsedEntity } from './shared/types'
+import type { ParsedEntity } from './shared/types'
 
+// eslint-disable-next-line complexity
 function optionsToSQL(colOptions: ParsedEntity['columns']['columnName']) {
 	if (colOptions.auto && colOptions.primary) {
-		switch (colOptions.type?.toUpperCase()) {
+		switch (colOptions.type.toUpperCase()) {
 			case 'UUID':
 				colOptions.default = 'gen_random_uuid()'
 				break
@@ -41,7 +42,6 @@ function tableInfoToSQL(tableInfo: ParsedEntity): [string, string, string] {
 	/* First queries */
 	// Instatiating enums
 	const enums = Object.fromEntries(Object.values(tableInfo.columns).filter((column) => column.enum !== undefined).map((column) => [column.type, column.enum!]))
-	console.log(enums)
 	for (const [enumName, enumOptions] of Object.entries(enums)) {
 		firstQueries.push(/* sql */`CREATE TYPE ${enumName} as ENUM (${enumOptions.map((str) => `'${str}'`).join(', ')});`)
 	}
@@ -59,7 +59,8 @@ function tableInfoToSQL(tableInfo: ParsedEntity): [string, string, string] {
 	}
 	queries.push(tableQueries.join(',\n'))
 	if (hasCompositePK) {
-		queries[queries.length - 1] = queries[queries.length - 1] + ',\n'
+		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+		queries[queries.length - 1] = queries[queries.length - 1]! + ',\n'
 		queries.push(/* sql */`\tPRIMARY KEY (${primaryKeys.map((colName) => `"${colName}"`).join(', ')})`)
 	}
 	queries.push(');')
@@ -88,6 +89,7 @@ ON ${tableInfo.tableName}(${columnName});`)
 const command: Command = {
 	name: 'generate:migration',
 	description: 'Create schema models from a .puml MPD',
+	// eslint-disable-next-line @typescript-eslint/no-shadow
 	async run({args, logger, command}) {
 		if (args.length !== 1) {
 			logger.error(`Usage cmd.ts ${command} [.PUML file]`)

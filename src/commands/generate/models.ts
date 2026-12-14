@@ -3,7 +3,7 @@ import fs from 'fs/promises'
 import fs_sync from 'fs'
 import { snakeToCamelCase, snakeToPascalCase } from './shared/utils'
 import path from 'path'
-import { ParsedEntity } from './shared/types'
+import type { ParsedEntity } from './shared/types'
 import { parsePUML } from './shared/parsePUML'
 
 function columnContentToSchema(name: string, column: ParsedEntity['columns']['column'], options: {
@@ -11,10 +11,12 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 	logger: Context['logger']
 }) {
 	let schema = 's'
-	switch (column.type.toUpperCase()) {
+	const isArray = column.type.endsWith('[]')
+	switch (column.type.toUpperCase().replace(/\[\]$/, '')) {
 		case 'INTERVAL':
 		case 'UUID':
 		case 'TEXT':
+		case 'JSON':
 			schema = schema + '.string()'
 			break
 		case 'TIMESTAMP':
@@ -23,6 +25,11 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 		case 'TIME':
 			schema = schema + '.date()'
 			break
+		case 'BOOLEAN':
+			schema = schema + '.boolean()'
+			break
+		case 'NUMERIC':
+		case 'INT':
 		case 'SMALLINT':
 		case 'INTEGER':
 		case 'BIGINT':
@@ -43,7 +50,7 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 	}
 	if (column.default) {
 		let colDefault = column.default
-		if (!colDefault.match(/^\d+$/)) { // must be inserted as a string when the value isn't a number
+		if (!(/^\d+$/.exec(colDefault))) { // must be inserted as a string when the value isn't a number
 			colDefault = `'${colDefault}'`
 		}
 		schema = schema + `.default(${colDefault}, true)`
@@ -77,6 +84,11 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 	if (attributes.length > 0) {
 		schema = schema + `.attr(${attributes.map((attr) => `'${attr}'`).join(', ')})`
 	}
+	if (isArray) {
+		const schemaType = /s\.[^)]+\)/.exec(schema)![0]
+		const remainder = schema.slice(schemaType.length)
+		return `s.array(${schema.slice(0, schemaType.length)})${remainder}`
+	}
 	return schema
 
 }
@@ -84,6 +96,7 @@ function columnContentToSchema(name: string, column: ParsedEntity['columns']['co
 const command: Command = {
 	name: 'generate:models',
 	description: 'Create schema models from a .puml MPD',
+	// eslint-disable-next-line @typescript-eslint/no-shadow
 	async run({args, logger, command}) {
 		if (args.length !== 2) {
 			logger.error(`Usage cmd.ts ${command} <MPD.puml file> <output-directory>`)
