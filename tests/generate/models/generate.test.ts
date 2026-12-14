@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { parsePUML } from 'src/commands/generate/models'
+import { describe, expect, test, vi } from 'vitest'
+import { parsePUML } from 'src/commands/generate/shared/parsePUML'
 import * as entityParser from 'src/commands/generate/shared/parseEntity'
 
 describe('parsePUML', () => {
