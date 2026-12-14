@@ -4,16 +4,16 @@ import fs_sync from 'fs'
 import path from 'path'
 import { parsePUML } from './shared/parsePUML'
 import type { ParsedEntity } from './shared/types'
+import { camelCaseToSnake } from './shared/utils'
 
 // eslint-disable-next-line complexity
-function optionsToSQL(columnName: string, colOptions: ParsedEntity['columns']['columnName']) {
+export function optionsToSQL(columnName: string, colOptions: ParsedEntity['columns']['columnName']) {
 	if (colOptions.auto) {
 		if (colOptions.primary) {
 			switch (colOptions.type.toUpperCase()) {
 				case 'UUID':
 					colOptions.default = 'gen_random_uuid()'
 					break
-				case 'NUMERIC':
 				case 'INTEGER':
 				case 'BIGINT':
 				case 'INT':
@@ -34,11 +34,11 @@ function optionsToSQL(columnName: string, colOptions: ParsedEntity['columns']['c
 		(colOptions.unique && !colOptions.primary) ? ' UNIQUE' : '',
 		(!colOptions.nullable && !colOptions.primary) ? ' NOT NULL' : '',
 		(colOptions.default !== undefined) ? ` DEFAULT ${colOptions.default}` : '',
-		colOptions.references ? ` REFERENCES ${colOptions.references.table}(${colOptions.references.column})` : ''
+		colOptions.references ? ` REFERENCES ${camelCaseToSnake(colOptions.references.table)}(${camelCaseToSnake(colOptions.references.column)})` : ''
 	].join('')
 }
 
-function tableInfoToSQL(tableInfo: ParsedEntity): [string, string, string] {
+export function tableInfoToSQL(tableInfo: ParsedEntity): [string, string, string] {
 	const firstQueries: Array<string> = []
 	const queries: Array<string> = []
 	const lastQueries: Array<string> = []
