@@ -87,6 +87,17 @@ import { describe, test, expect } from "vitest"
             expect(parsed.columns.created_at!.default, 'Despite the AUTO keyword, no default value must be set').toBeFalsy()
             expect(parsed.columns.updated_at!.default, 'Despite the AUTO keyword, no default value must be set').toBeFalsy()
         })
+		test('Generated values are detected', async () => {
+            const parsed = parseEntity(
+                'entity "settings" as settings {\n' +
+                '    + id : BIGINT AUTO [PK]\n' +
+                '    + a : INTEGER\n' +
+                '    + b : INTEGER GENERATED ALWAYS AS (a * b) STORED\n' +
+                '}', {}
+            )
+            expect(parsed.columns.id!.generated, 'Despite the auto keyword, the generated value should not be defined').toBeUndefined()
+            expect(parsed.columns.b!.generated).toEqual('(a * b)')
+        })
 		test('Nullable status is detected', async () => {
             const parsed = parseEntity(
                 'entity "settings" as settings {\n' +

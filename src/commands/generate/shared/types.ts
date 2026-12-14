@@ -32,6 +32,7 @@ export interface ParsedEntity {
             unique: boolean
             index: boolean
 			auto: boolean
+			generated: string
         }>
     }
 }
