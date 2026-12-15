@@ -1,4 +1,4 @@
-import { optionsToSQL } from "src/commands/generate/migration";
+import { optionsToSQL, tableInfoToSQL } from "src/commands/generate/migration";
 import { describe, expect, test } from "vitest";
 
 describe('optionsToSQL', () => {
@@ -176,5 +176,55 @@ describe('optionsToSQL', () => {
 			}
 		}), 'names are converted to snake case').toEqual(' REFERENCES hello_world(bonjour_monde)')
 
+	})
+})
+
+describe('tableInfoToSQL', () => {
+	test('empty table', async () => {
+		const [pre, sql, post] = tableInfoToSQL({
+			tableName: 'hello',
+			primaryKeys: [],
+			columns: {}
+		})
+		expect(pre).toEqual('')
+		expect(sql).toEqual(/* sql */`CREATE TABLE IF NOT EXISTS "hello" (
+
+);`
+		)
+		expect(post).toEqual('')
+	})
+
+	test('Columns are defined ', async () => {
+		const [pre, sql, post] = tableInfoToSQL({
+			tableName: 'hello',
+			primaryKeys: [],
+			columns: {
+				hello: {type: 'TEXT'},
+				world: {type: 'UUID'},
+				bonjour: {type: 'some_enum'},
+			}
+		})
+		expect(pre).toEqual('')
+		expect(sql).toEqual(/* sql */`CREATE TABLE IF NOT EXISTS "hello" (
+\thello TEXT NOT NULL,
+\tworld UUID NOT NULL,
+\tbonjour some_enum NOT NULL
+);`
+		)
+		expect(post).toEqual('')
+	})
+
+	test('composite keys come after columns', async () => {
+		const [pre, sql, post] = tableInfoToSQL({
+			tableName: 'hello',
+			primaryKeys: ['hello', 'world'],
+			columns: {}
+		})
+		expect(pre).toEqual('')
+		expect(sql).toEqual(/* sql */`CREATE TABLE IF NOT EXISTS "hello" (
+
+);`
+		)
+		expect(post).toEqual('')
 	})
 })

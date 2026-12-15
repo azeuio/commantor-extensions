@@ -1,0 +1,3 @@
+entity "settings" as settings {
+    + id : TEXT [PK]
+    + value : TEXT

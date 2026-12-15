@@ -80,4 +80,10 @@ describe('parsePUML', () => {
 }`, expect.anything())
 	})
 
+	test('returns empty array on invalid filepath', async () => {
+		expect(await parsePUML('tests/assets/empty.puml')).toEqual([])
+		expect(await parsePUML('tests/assets/invalid.puml')).toEqual([])
+		expect(await parsePUML('does not exist.puml')).toEqual([])
+	})
+
 })
