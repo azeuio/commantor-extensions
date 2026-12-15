@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { parsePUML } from 'src/commands/generate/shared/parsePUML'
 import * as entityParser from 'src/commands/generate/shared/parseEntity'
+import * as enumParser from 'src/commands/generate/shared/parseEnum'
 
 describe('parsePUML', () => {
 	test('tables are loaded in order', async () => {
@@ -58,7 +59,6 @@ describe('parsePUML', () => {
     + role: INTEGER NOT NULL DEFAULT 0
     + hat_color: hat_color_enum
     + super_power: super_power_enum NOT NULL
-
     + created_at : TIMESTAMPTZ NOT NULL
     + updated_at : TIMESTAMPTZ NOT NULL
 }`, expect.anything())
@@ -66,7 +66,6 @@ describe('parsePUML', () => {
 			`entity "organizations" as organizations {
     + id: UUID [PK]
     + name: TEXT NOT NULL
-
     + created_at : TIMESTAMPTZ NOT NULL
     + updated_at : TIMESTAMPTZ NOT NULL
 }`, expect.anything())
@@ -74,7 +73,6 @@ describe('parsePUML', () => {
 			`entity "organization_user" as organization_user {
     + organization_id: UUID INDEX FK(organization) [PK]
     + user_id: UUID INDEX FK(users) [PK]
-
     + created_at : TIMESTAMPTZ NOT NULL
     + updated_at : TIMESTAMPTZ NOT NULL
 }`, expect.anything())
@@ -84,6 +82,27 @@ describe('parsePUML', () => {
 		expect(await parsePUML('tests/assets/empty.puml')).toEqual([])
 		expect(await parsePUML('tests/assets/invalid.puml')).toEqual([])
 		expect(await parsePUML('does not exist.puml')).toEqual([])
+	})
+
+})
+
+describe('parseEnum', () => {
+
+	test('parseEnum is given correct enums', async () => {
+		const spy = vi.spyOn(enumParser, 'parseEnums')
+		const parsed = await parsePUML('tests/assets/test.puml')
+		// expect(spy).toHaveBeenCalledTimes(2)
+		expect(spy).toHaveBeenNthCalledWith(1,
+			[`enum "hat_color_enum" as hat_color_enum {
+    red
+    green
+    blue
+}`,
+				`enum "super_power_enum" as super_power_enum {
+    nothing,
+    strenght,
+    speed
+}`])
 	})
 
 })

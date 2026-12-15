@@ -27,11 +27,15 @@ enum "hat_color_enum" as hat_color_enum {
 }
 enum "super_power_enum" as super_power_enum {
     nothing,
+	' this is a comment
     strenght,
     speed
 }
 entity "organizations" as organizations {
+	Here is a description
+
     + id: UUID [PK]
+	' Here is a comment
     + name: TEXT NOT NULL
 
     + created_at : TIMESTAMPTZ NOT NULL

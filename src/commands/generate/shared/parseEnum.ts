@@ -1,7 +1,7 @@
 import type { ParsedEnums } from './types'
 import { camelCaseToSnake } from './utils'
 
-export function parseEnums(enums: RegExpMatchArray | null): ParsedEnums {
+export function parseEnums(enums: Array<string> | null): ParsedEnums {
 	return Object.fromEntries(enums?.map((enumStr) => [
 		camelCaseToSnake((/(?<=enum ["']?)\w+[^"']/.exec(enumStr))?.[0] ?? ''), // name of the enum
 		enumStr.match(/(?<={).+(?=})/gs)?.toString()
